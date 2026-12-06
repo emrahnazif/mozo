@@ -1,4 +1,4 @@
-## Unreleased
+# Mozo v1.15.0: Five new families, and TensorRT where it is faster
 
 - **Needs PixelFlow 0.12, where `segments` is a list of polygons.** An object seen in parts, such
   as a person behind a pole, now keeps every part instead of one. `detection.segments` is

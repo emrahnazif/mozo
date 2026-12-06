@@ -267,7 +267,7 @@ def against_mozo(variant: str, comparison: Comparison) -> None:
             hull = [round(float(v), 2) for v in
                     (quad[:, 0].min(), quad[:, 1].min(), quad[:, 0].max(), quad[:, 1].max())]
             comparison.check(f"adapter {index} bbox", hull, detection.bbox)
-            comparison.check(f"adapter {index} segments", quad.round(2), detection.segments)
+            comparison.check(f"adapter {index} segments", quad.round(2), detection.segments[0])
             comparison.check(f"adapter {index} text", region.text, detection.text)
             comparison.check(f"adapter {index} confidence",
                              round(region.confidence, 3), detection.confidence)

@@ -39,7 +39,7 @@ curl -X POST "http://localhost:8000/predict/easyocr/english" -F "file=@example.j
 ```json
 [
   {"bbox": [879.0, 25.0, 955.0, 139.0],
-   "segments": [[879.0, 25.0], [955.0, 25.0], [955.0, 139.0], [879.0, 139.0]],
+   "segments": [[[879.0, 25.0], [955.0, 25.0], [955.0, 139.0], [879.0, 139.0]]],
    "text": "8", "confidence": 0.816, "class_id": null, "class_name": null, "...": "..."}
 ]
 ```
@@ -71,7 +71,7 @@ Returns a PixelFlow `Detections`, one per line of text. Each detection has:
 
 - `text`: the string read. A line that was found but read as empty is kept, with `text` set to `""`.
 - `confidence`: the recogniser's confidence, between 0 and 1.
-- `segments`: the four corners as found, for rotated text.
+- `segments`: one polygon, the four corners as found, for rotated text: `segments[0]`.
 - `bbox`: the axis-aligned box around those corners.
 - `class_id` and `class_name`: always `None`.
 

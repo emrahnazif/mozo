@@ -254,13 +254,14 @@ def test_the_quad_survives_and_the_hull_contains_it(english):
     found = english.predict(TEXT_FIXTURES / "rotated.png")
     assert len(found) == 2
     for detection in found:
-        corners = np.asarray(detection.segments, dtype=float)
+        assert len(detection.segments) == 1
+        corners = np.asarray(detection.segments[0], dtype=float)
         assert corners.shape == (4, 2)
         x1, y1, x2, y2 = detection.bbox
         assert x1 <= corners[:, 0].min() and corners[:, 0].max() <= x2
         assert y1 <= corners[:, 1].min() and corners[:, 1].max() <= y2
     # Genuinely tilted, not an axis-aligned rectangle written as four points.
-    first = np.asarray(found[0].segments, dtype=float)
+    first = np.asarray(found[0].segments[0], dtype=float)
     assert first[0][1] != first[1][1]
 
 
@@ -274,7 +275,8 @@ def test_text_and_segments_survive_to_dict(english):
     payload = english.predict(TEXT_FIXTURES / "sign.png").to_dict()
     entry = payload[0] if isinstance(payload, list) else payload
     assert entry["text"] == "EXIT 42"
-    assert len(entry["segments"]) == 4
+    assert len(entry["segments"]) == 1
+    assert len(entry["segments"][0]) == 4
     assert entry["class_name"] is None
 
 
@@ -292,7 +294,7 @@ def test_level_lines_come_back_before_tilted_ones(english):
     adapter does not present it as one."""
     found = english.predict(TEXT_FIXTURES / "mixed.png")
     tilted = [i for i, d in enumerate(found)
-              if abs(np.asarray(d.segments, float)[0][1] - np.asarray(d.segments, float)[1][1]) > 1]
+              if abs(d.segments[0][0][1] - d.segments[0][1][1]) > 1]
     level = [i for i, d in enumerate(found) if i not in tilted]
     assert level and tilted
     assert max(level) < min(tilted)

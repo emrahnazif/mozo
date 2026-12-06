@@ -15,7 +15,7 @@ languages at decode time, which makes its output depend on something that is not
 the weights. See the vendor's ``PROVENANCE.md``.
 
 **The quad is kept.** Real-world text is rotated, and ``bbox`` alone throws the orientation away,
-so each detection carries its four corners in ``segments`` with the axis-aligned hull in
+so each detection carries its four corners in ``segments[0]`` with the axis-aligned hull in
 ``bbox``. Transforms move all four corners.
 """
 
@@ -122,7 +122,7 @@ class EasyOCRPredictor:
 
         Returns:
             A PixelFlow ``Detections``, one per line. Each carries the read string in ``text``,
-            the model's confidence in ``confidence``, the four corners as read in ``segments``
+            the model's confidence in ``confidence``, the four corners as read in ``segments[0]``
             and their axis-aligned hull in ``bbox``. ``class_id`` and ``class_name`` are
             ``None``: OCR reads content, it does not pick a class out of a vocabulary.
 

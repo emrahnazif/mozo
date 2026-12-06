@@ -1,5 +1,10 @@
 ## Unreleased
 
+- **Needs PixelFlow 0.12, where `segments` is a list of polygons.** An object seen in parts, such
+  as a person behind a pole, now keeps every part instead of one. `detection.segments` is
+  `[[[x, y], ...], ...]`, and `segments[0]` is the main outline. This also applies to the server's
+  JSON: EasyOCR's four corners now arrive as `"segments": [[[x, y], ...]]`, one level deeper than
+  before. Removing an object with Moebius fills every part, and the test page draws every part.
 - **Breaking: the `align_by_keypoints` and `bbox_from_keypoints` workflow nodes are gone.**
   PixelFlow 0.12 removed the transforms they called. A saved workflow that uses either one no
   longer loads: take the node out, or stay on the previous mozo with `pixelflow<0.12`.

@@ -1089,47 +1089,51 @@ function paintMask(det, i, isActive) {
 
 function paintShape(det, i, isActive) {
   const ink = isActive ? "#e0a253" : "#ffffff";
-  const outline = outlineOf(det);
-  if (!outline) return;
+  const parts = outlinesOf(det);
+  if (!parts.length) return;
 
   // A dark casing under a light hairline. One ink has to stay legible over an
   // arbitrary photograph, and a stroke alone disappears into anything pale.
   ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
   ctx.lineWidth = 3;
-  tracePath(outline);
+  tracePaths(parts);
   ctx.stroke();
   ctx.strokeStyle = ink;
   ctx.lineWidth = isActive ? 1.5 : 1;
-  tracePath(outline);
+  tracePaths(parts);
   ctx.stroke();
 
   const caption = captionOf(det);
   if (caption) {
-    const [x, y] = toCanvas(outline[0][0], outline[0][1]);
+    const [x, y] = toCanvas(parts[0][0][0], parts[0][0][1]);
     paintCaption(caption, x, y, ink);
   }
 }
 
 /* `segments` is the outline the model actually produced -- EasyOCR's quad sits
    at the angle the line was read at -- so it wins over the axis-aligned box
-   whenever a family supplies one. */
-function outlineOf(det) {
-  if (det.segments && det.segments.length >= 3) return det.segments;
+   whenever a family supplies one. It is a list of polygons, one per visible
+   part (a person behind a pole is two), largest first, and every part is drawn. */
+function outlinesOf(det) {
+  const parts = (det.segments || []).filter((part) => part.length >= 3);
+  if (parts.length) return parts;
   if (det.bbox && det.bbox.length === 4) {
     const [x1, y1, x2, y2] = det.bbox;
-    return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+    return [[[x1, y1], [x2, y1], [x2, y2], [x1, y2]]];
   }
-  return null;
+  return [];
 }
 
-function tracePath(points) {
+function tracePaths(parts) {
   ctx.beginPath();
-  points.forEach(([x, y], i) => {
-    const [cx, cy] = toCanvas(x, y);
-    i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
-  });
-  ctx.closePath();
+  for (const points of parts) {
+    points.forEach(([x, y], i) => {
+      const [cx, cy] = toCanvas(x, y);
+      i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+    });
+    ctx.closePath();
+  }
 }
 
 function captionOf(det) {
@@ -1207,9 +1211,9 @@ function hit(cx, cy) {
   const x = (cx - p.ox) / p.scale, y = (cy - p.oy) / p.scale;
   let found = -1, smallest = Infinity;
   state.detections.forEach((det, i) => {
-    const outline = outlineOf(det);
-    if (!outline || !inside(outline, x, y)) return;
-    const area = spanOf(outline);
+    const parts = outlinesOf(det);
+    if (!parts.some((part) => inside(part, x, y))) return;
+    const area = spanOf(parts.flat());
     if (area < smallest) { smallest = area; found = i; }
   });
   return found;

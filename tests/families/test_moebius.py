@@ -212,13 +212,24 @@ class TestWhatCountsAsASelection:
         assert int(_mask_from(found, (64, 64)).sum()) == 200
 
     def test_polygons_are_filled_not_traced(self):
-        # ``segments`` on a detection is the polygon, an (N, 2) array -- EasyOCR's four read
-        # corners. Iterating it yields *points*, and filling those fills four single pixels.
+        # EasyOCR passes one detection's four read corners as an (N, 2) array; PixelFlow wraps
+        # it as a single part. Filling the points instead of the polygon fills four pixels.
         from mozo.adapters.moebius import _mask_from
 
-        quad = np.array([[[2, 2], [30, 2], [30, 30], [2, 30]]], dtype=np.float32)
-        found = self._detections(boxes=[[2, 2, 30, 30]], segments=quad)
+        quad = np.array([[2, 2], [30, 2], [30, 30], [2, 30]], dtype=np.float32)
+        found = self._detections(boxes=[[2, 2, 30, 30]], segments=[quad])
         assert int(_mask_from(found, (64, 64)).sum()) > 700
+
+    def test_every_part_of_an_object_is_filled(self):
+        # An object seen in parts (a person behind a pole) has one polygon per part, and the
+        # parts differ in point count, so they cannot be stacked into one array.
+        from mozo.adapters.moebius import _mask_from
+
+        square = [[2, 2], [20, 2], [20, 20], [2, 20]]
+        triangle = [[40, 40], [60, 40], [40, 60]]
+        found = self._detections(boxes=[[2, 2, 60, 60]], segments=[[square, triangle]])
+        mask = _mask_from(found, (64, 64))
+        assert mask[10, 10] == 1 and mask[45, 45] == 1 and mask[30, 30] == 0
 
     def test_boxes_alone_become_rectangles(self):
         from mozo.adapters.moebius import _mask_from

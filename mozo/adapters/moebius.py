@@ -49,8 +49,8 @@ def _mask_from(source: Any, shape: tuple[int, int]) -> np.ndarray:
     9-channel conditioning expects, and one pass each would cost n times as much and do it worse,
     since each pass would be blind to the others' holes.
 
-    *``segments``* -- a list of ``(N, 2)`` polygons, what OCR produces as the four corners it read.
-    Filled.
+    *``segments``* -- a list of ``(N, 2)`` polygons, one per visible part of the object (EasyOCR's
+    is one: the four corners it read). Every part is filled.
 
     *``bbox``* -- ``[x1, y1, x2, y2]``. The fallback, and the result looks like it: the model
     removes the rectangle it was given. That is the caller's instruction being followed rather than
@@ -81,14 +81,8 @@ def _mask_from(source: Any, shape: tuple[int, int]) -> np.ndarray:
         elif polygons is not None and len(polygons):
             import cv2
 
-            # ``segments`` on a detection is *the* polygon -- an ``(N, 2)`` array of points, which
-            # is EasyOCR's four read corners -- not a list of polygons. Iterating it yields points,
-            # and filling those fills four single pixels. A 3-D array is several polygons for the
-            # one detection, so both are accepted and only the rank tells them apart.
-            outlines = np.asarray(polygons, dtype=np.float32)
-            if outlines.ndim == 2:
-                outlines = outlines[None]
-            cv2.fillPoly(mask, [o.round().astype(np.int32) for o in outlines], 1)
+            # One polygon per part, and parts differ in point count, so each is converted alone.
+            cv2.fillPoly(mask, [np.rint(part).astype(np.int32) for part in polygons], 1)
         elif box is not None and len(box) == 4:
             x1, y1, x2, y2 = (int(round(v)) for v in box)
             mask[max(y1, 0):max(y2, 0), max(x1, 0):max(x2, 0)] = 1

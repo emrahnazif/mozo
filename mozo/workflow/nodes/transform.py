@@ -26,8 +26,6 @@ from typing import Literal, Optional
 
 import pixelflow.transforms as transforms
 
-from mozo.text import comma_separated
-
 from ..node import Detections, Image
 from ..registry import node
 
@@ -137,16 +135,6 @@ def crop_with_detections(image: Image, detections: Detections, left: int = 0, to
 
 
 @node(category="Transform")
-def align_by_keypoints(image: Image, detections: Detections, first: str = "left_eye",
-                       second: str = "right_eye", target_angle: float = 0.0,
-                       detection_index: int = 0) -> tuple[Image, Detections]:
-    """Rotate so that two named keypoints sit at a chosen angle -- how a face is straightened."""
-    return transforms.rotate_to_align(image, detections, first, second,
-                                      target_angle=target_angle,
-                                      detection_index=detection_index)
-
-
-@node(category="Transform")
 def crop_around_detections(image: Image, detections: Detections,
                            padding: float = 0.0) -> list[Image]:
     """Cut out one image per detection.
@@ -165,14 +153,6 @@ def pad_detections(detections: Detections, padding: float = 0.1,
                    reference: REFERENCE = "shorter") -> Detections:
     """Grow every box by a fraction of its own size."""
     return transforms.add_padding(detections, padding, reference=reference)
-
-
-@node(category="Transform")
-def bbox_from_keypoints(detections: Detections,
-                        keypoints: Optional[str] = None) -> Detections:
-    """Redraw each box to enclose its keypoints. Unset uses all of them."""
-    return transforms.update_bbox_from_keypoints(
-        detections, keypoint_names=comma_separated(keypoints) or None)
 
 
 def _box(image, left: int, top: int, right: Optional[int], bottom: Optional[int]) -> list:

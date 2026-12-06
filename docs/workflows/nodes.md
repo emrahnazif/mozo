@@ -1,7 +1,7 @@
 # Every built-in workflow node
 
 <!--
-summary: All 55 nodes mozo's workflows are built from, by category, with their inputs, outputs, parameters and defaults.
+summary: All 53 nodes mozo's workflows are built from, by category, with their inputs, outputs, parameters and defaults.
 label: Nodes
 keywords: mozo, workflow nodes, node catalogue, workflow editor, pipeline
 -->
@@ -114,10 +114,8 @@ what runs.
 | `flip_horizontal_with_detections` | image, detections → image, detections | none | Mirror the image left to right, and the detections with it. |
 | `flip_vertical_with_detections` | image, detections → image, detections | none | Mirror the image top to bottom, and the detections with it. |
 | `crop_with_detections` | image, detections → image, detections | `left`=0, `top`=0, `right`, `bottom` | Cut a rectangle out, keeping the detections that fall inside it. |
-| `align_by_keypoints` | image, detections → image, detections | `first`=left_eye, `second`=right_eye, `target_angle`=0.0, `detection_index`=0 | Rotate so that two named keypoints sit at a chosen angle: how a face is straightened. |
 | `crop_around_detections` | image, detections → image (many) | `padding`=0.0 | Cut out one image per detection. |
 | `pad_detections` | detections → detections | `padding`=0.1, `reference`=shorter | Grow every box by a fraction of its own size. |
-| `bbox_from_keypoints` | detections → detections | `keypoints` | Redraw each box to enclose its keypoints. Unset uses all of them. |
 
 ## Adjust
 

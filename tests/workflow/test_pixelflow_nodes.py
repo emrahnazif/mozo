@@ -2,7 +2,7 @@
 
 These need no weights. A detection is a few arrays, so the whole set runs on a synthetic image with
 synthetic boxes, masks and named keypoints -- which means this sweep always runs rather than
-skipping on a machine that has fetched nothing, and it covers the keypoint nodes, which no model
+skipping on a machine that has fetched nothing, and it covers the keypoint annotators, which no model
 mozo publishes could exercise (there is no pose family in the registry).
 
 Nodes are called through :class:`~mozo.workflow.node.NodeSpec`, which is the same path the engine
@@ -25,7 +25,6 @@ WIDTH, HEIGHT = 64, 48
 #: Nodes whose defaults do not fit the fixture, with the parameters that make them run. Small on
 #: purpose: a node needing much setting up to work at all is usually a node with a bad default.
 SETTINGS = {
-    "align_by_keypoints": {"first": "left_eye", "second": "right_eye"},
     "crop": {"right": 40, "bottom": 30},
     "crop_with_detections": {"right": 40, "bottom": 30},
 }
@@ -112,7 +111,7 @@ class TestEveryNodeReturnsWhatItDeclares:
 
     def test_the_sweep_covers_the_nodes_that_exist(self):
         """Derived, so an empty list would make every case above vanish and read green."""
-        assert len(DRAWN) >= 24
+        assert len(DRAWN) >= 22
         assert "draw_boxes" in DRAWN and "rotate_with_detections" in DRAWN
 
 

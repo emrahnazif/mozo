@@ -1,5 +1,8 @@
 ## Unreleased
 
+- **Breaking: the `align_by_keypoints` and `bbox_from_keypoints` workflow nodes are gone.**
+  PixelFlow 0.12 removed the transforms they called. A saved workflow that uses either one no
+  longer loads: take the node out, or stay on the previous mozo with `pixelflow<0.12`.
 - **New family: Mayaku (`mayaku`), starting with its street models: road scenes with faces and
   licence plates.**
   22 classes, from person, face and helmet through e-scooters, cars, buses and emergency vehicles to
